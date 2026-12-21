@@ -400,6 +400,9 @@ export function openTrip(id: string, prefs?: TripPrefs | null) {
 export function closeTrip(forget = true) {
   if (tripTimer) clearTimeout(tripTimer)
   tripTimer = null
+  // A refresh queued for the old trip would cancel the next trip's polling timer.
+  if (tripDebounce) clearTimeout(tripDebounce)
+  tripDebounce = null
   tripStream?.stop()
   tripStream = null
   for (const s of stayStreams.values()) s.stop()
@@ -519,6 +522,9 @@ export function openGoal(id: string) {
 export function closeGoal(forget = true) {
   if (goalTimer) clearTimeout(goalTimer)
   goalTimer = null
+  // A refresh queued for the old goal would cancel the next goal's polling timer.
+  if (goalDebounce) clearTimeout(goalDebounce)
+  goalDebounce = null
   goalStream?.stop()
   goalStream = null
   if (forget) {
